@@ -4,12 +4,14 @@ body{min-height:100vh;min-height:100dvh}
 main{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);display:grid;gap:12px;font-variant-numeric:tabular-nums}
 .centro{min-height:80vh;min-height:80dvh;align-content:center;justify-items:center;text-align:center;gap:20px}
 .card{background:#171717;border-radius:22px;padding:18px}
-.fecha{color:#A3A3A3;font-size:14px;padding:0 4px}
+.datos{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid #2E2E2E;margin-top:14px;padding-top:14px}
+.chica{font-size:19px;font-weight:600}
 .rot{color:#A3A3A3;font-size:14px}
 .gran{font-size:46px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
 .med{font-size:27px;font-weight:600}
 .verde{color:#6FD39B}.rojo{color:#F0836F}
 .nota{color:#A3A3A3;font-size:13px;margin-top:6px}
+.nota.rojo{color:#F0836F}
 h1{font-size:22px}
 h2{font-size:16px;font-weight:600;margin-bottom:12px}
 .fila{display:flex;justify-content:space-between;gap:12px;padding:5px 0}

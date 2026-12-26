@@ -55,11 +55,11 @@ function puedeHoy(r, hoy) {
   return Math.round((r.meta * dias(r.inicio, hoy) - r.gastado) * 100) / 100;
 }
 function cuando(correo, ahora) {
-  if (!correo) return { texto: 'Correo sin leer todavía', viejo: true };
+  if (!correo) return { texto: 'Correo sin leer todavía.', viejo: true };
   const conHora = correo.length > 10, d = conHora ? new Date(correo) : null, dia = conHora ? isoDe(d) : correo;
   const hoy = isoDe(ahora), hace = dias(dia, hoy) - 1;
   const nombre = hace === 0 ? 'hoy' : hace === 1 ? 'ayer' : +dia.slice(8) + ' ' + MESES[+dia.slice(5, 7) - 1].slice(0, 3);
-  return { texto: 'Correo leído ' + nombre + (conHora ? ', ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) : ''), viejo: hace > 0 };
+  return { texto: 'Correo leído ' + nombre + (conHora ? ', ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) : '') + '. No incluye gastos posteriores.', viejo: hace > 0 };
 }
 function htmlResumen(r, ahora) {
   const hoy = isoDe(ahora), p = puedeHoy(r, hoy), c = cuando(r.correo, ahora);
@@ -69,15 +69,21 @@ function htmlResumen(r, ahora) {
     return `<div class="ciclo"><div class="fila"><span>${k}</span><span class="${gas > pre ? 'rojo' : ''}">${plata(gas)}</span></div>` +
       `<svg class="riel" viewBox="0 0 100 6" preserveAspectRatio="none" width="100%" aria-hidden="true"><rect width="${b.toFixed(1)}" height="6" fill="#6FD39B"/><rect x="${b.toFixed(1)}" width="${rj.toFixed(1)}" height="6" fill="#F0836F"/></svg></div>`;
   };
+  const total = r.meta * dias(r.inicio, r.fin), van = Math.min(Math.max(dias(r.inicio, hoy), 1), dias(r.inicio, r.fin)), prom = r.gastado / van;
+  /* "gastado hoy" solo se sabe si la PC mandó el resumen hoy: si no, una raya, nunca un 0 inventado */
+  const deHoy = r.dia === hoy ? plata(r.hoy) : '—';
+  const dato = (rot, v, cl) => `<div><div class="rot">${rot}</div><div class="chica ${cl || ''}">${v}</div></div>`;
+  const nota = `<div class="nota${c.viejo ? ' rojo' : ''}">${c.texto}</div>`;
   const mes = k => MESES[+k.slice(5) - 1];
-  return `<p class="fecha${c.viejo ? ' rojo' : ''}">${c.texto}</p>` +
-    `<section class="card"><div class="rot">Puedes gastar hoy</div>` + (p === null
-      ? `<div class="med">Empezó otro ciclo</div><div class="nota">Abre el presupuesto en la PC para actualizar.</div>`
-      : `<div class="gran ${p < 0 ? 'rojo' : 'verde'}">${plata(p)}</div><div class="nota">Sin contar gastos posteriores a esa lectura.</div>`) + `</section>` +
+  return `<section class="card"><div class="rot">Puedes gastar hoy</div>` + (p === null
+      ? `<div class="med">Empezó otro ciclo</div><div class="nota">Abre el presupuesto en la PC para actualizar.</div>${nota}`
+      : `<div class="gran ${p < 0 ? 'rojo' : 'verde'}">${plata(p)}</div>${nota}`) +
+    `<div class="datos">` + dato('Meta por día', plata(r.meta)) + dato('Gastado hoy', deHoy) + dato('Gasto promedio x día', plata(prom), prom > r.meta ? 'rojo' : '') + `</div>` +
+    `<div class="datos">` + dato('Presupuesto por ciclo', plata(total)) + dato('Gastado este ciclo', plata(r.gastado), r.gastado > r.meta * van + 0.004 ? 'rojo' : 'verde') + `</div></section>` +
     `<section class="card"><h2>Disponible</h2><div class="dos"><div><div class="rot">Soles</div><div class="med">${plata(suma('PEN'))}</div></div>` +
     `<div><div class="rot">Dólares</div><div class="med">${plata(suma('USD'), 'USD')}</div></div></div>` +
     r.cuentas.map(x => `<div class="fila"><span>${esc(x[0])}</span><span>${plata(x[2], x[1])}</span></div>`).join('') + `</section>` +
-    `<section class="card"><h2>Gasto del día a día por ciclo</h2>` + barra('Este ciclo', r.gastado, r.meta * dias(r.inicio, r.fin)) +
+    `<section class="card"><h2>Gasto del día a día por ciclo</h2>` + barra('Este ciclo', r.gastado, total) +
     r.ciclos.map(x => barra(mes(x[0]), x[1], x[2])).join('') + `<div class="nota">Barra completa en verde: llegaste a tu presupuesto. En rojo: lo que te pasaste.</div></section>`;
 }
 
